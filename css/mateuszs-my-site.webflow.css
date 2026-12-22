@@ -848,9 +848,6 @@ blockquote {
 .button-image {
   border: 1px solid var(--neutral--grey);
   object-fit: cover;
-  background-image: url('../images/profile-img_1profile-img.jpg');
-  background-position: 0 0;
-  background-size: auto;
   border-radius: 100px;
   width: 24px;
   height: 24px;
