@@ -422,3 +422,134 @@ body.case-alt {
   .case-alt .case-gallery-btn { transition: none; }
   .case-alt .case-accordion > .column-text::details-content { transition: none; }
 }
+
+/* ---------- Image zoom (js/image-zoom.js, 2026-12-22) ----------
+   A round button in the top right corner of every still image, the gallery arrows' style on the
+   page's own surface so it reads on any screenshot. It opens a full-screen <dialog>: the image fitted
+   to the screen, or at actual size (1800px) to pan around. The backdrop is dark in both themes, so the
+   viewer has its own colours (--zoom-*), built from the variables that are dark / light per theme. */
+.case-alt .project-image.has-zoom { position: relative; }
+.img-zoom-open {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--case-line);
+  border-radius: 50%;
+  background: var(--background-color--secondary-85);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--black);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms var(--case-ease), border-color 150ms var(--case-ease), color 150ms var(--case-ease), transform 150ms var(--case-ease);
+}
+.img-zoom-open svg, .img-zoom-btn svg { display: block; width: 16px; height: 16px; }
+@media (hover: hover) {
+  .img-zoom-open:hover { border-color: var(--black); background: var(--black); color: var(--white); }
+}
+.img-zoom-open:active { transform: scale(.96); }
+.img-zoom-open:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+html.zoom-open { overflow: hidden; }
+html.zoom-open body { padding-right: var(--zoom-scrollbar, 0px); }
+
+.img-zoom {
+  --zoom-bg: var(--black);
+  --zoom-ink: var(--white);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--zoom-ink);
+}
+.is-dark .img-zoom { --zoom-bg: var(--background-color--1st-background); --zoom-ink: var(--black); }
+.img-zoom::backdrop { background: none; }
+.img-zoom::before { /* the backdrop: on the dialog, as ::backdrop can't fade out everywhere */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--zoom-bg);
+  animation: img-zoom-fade 240ms ease-out;
+}
+.img-zoom-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 72px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.img-zoom-stage::-webkit-scrollbar { display: none; }
+.img-zoom-frame {
+  flex: none;
+  margin: auto; /* centres it, and still lets every edge be reached once it is larger than the screen */
+  background-size: 100% 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.img-zoom-frame img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.img-zoom.can-zoom .img-zoom-frame { cursor: zoom-in; }
+.img-zoom.is-zoomed .img-zoom-frame { cursor: zoom-out; }
+.img-zoom .img-zoom-stage.is-dragging, .img-zoom .is-dragging .img-zoom-frame { cursor: grabbing; }
+
+.img-zoom-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 16px 24px;
+  pointer-events: none; /* the image can be dragged under it */
+  animation: img-zoom-fade 240ms ease-out;
+}
+.img-zoom-caption { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 .875rem/1.45 Calsanstext, Arial, sans-serif; transition: opacity 150ms ease-out; }
+.img-zoom.is-zoomed .img-zoom-caption { opacity: 0; } /* it would lie on the image */
+.img-zoom-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--zoom-ink) 30%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--zoom-bg) 85%, transparent);
+  color: var(--zoom-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms var(--case-ease), border-color 150ms var(--case-ease), color 150ms var(--case-ease), transform 150ms var(--case-ease);
+}
+.img-zoom-btn[hidden] { display: none; }
+@media (hover: hover) {
+  .img-zoom-btn:hover { border-color: var(--zoom-ink); background: var(--zoom-ink); color: var(--zoom-bg); }
+}
+.img-zoom-btn:active { transform: scale(.96); }
+.img-zoom-btn:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.img-zoom.is-zoomed .img-zoom-plus { display: none; }
+
+.img-zoom.is-closing::before, .img-zoom.is-closing .img-zoom-bar { opacity: 0; transition: opacity 240ms ease-out; }
+@keyframes img-zoom-fade { from { opacity: 0; } }
+@media screen and (max-width: 767px) {
+  .img-zoom-stage { padding: 72px 12px 12px; }
+  .img-zoom-bar { padding: 16px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .img-zoom-open, .img-zoom-btn, .img-zoom-caption { transition: none; }
+  .img-zoom::before, .img-zoom-bar { animation: none; }
+}

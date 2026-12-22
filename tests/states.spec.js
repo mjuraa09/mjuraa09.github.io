@@ -87,6 +87,25 @@ test.describe('desktop states', () => {
     await shot(page, 'case-study-scrollspy.png');
   });
 
+  test('case study image zoom', async ({ page }) => {
+    await open(page, 'projects/rdir-fintech-copy.html');
+    const button = page.locator('.img-zoom-open').nth(2);
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
+    const dialog = page.locator('.img-zoom');
+    const big = dialog.locator('.img-zoom-frame img');
+    await expect.poll(() => big.evaluate((i) => i.complete && i.currentSrc)).toContain('-1800.');
+    await page.waitForTimeout(600);
+    await shot(page, 'case-image-zoom-fit.png');
+    await page.mouse.click(600, 400); // on the image: actual size
+    await page.waitForTimeout(600);
+    expect((await big.boundingBox()).width).toBe(1800);
+    await shot(page, 'case-image-zoom-actual.png');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
 });
 
 test.describe('dark mode', () => {
@@ -163,5 +182,18 @@ test.describe('mobile states', () => {
     await page.locator('.menu-button').click();
     await page.waitForTimeout(1500);
     await shot(page, 'mobile-menu-open-case-study.png');
+  });
+
+  test('case study image zoom on mobile', async ({ page }) => {
+    await open(page, 'projects/rdir-fintech-copy.html');
+    const button = page.locator('.img-zoom-open').nth(2);
+    await button.scrollIntoViewIfNeeded();
+    await button.tap();
+    const big = page.locator('.img-zoom-frame img');
+    await expect.poll(() => big.evaluate((i) => i.complete && i.currentSrc)).toContain('-1800.');
+    await page.waitForTimeout(600);
+    await shot(page, 'mobile-case-image-zoom.png');
+    await page.locator('[data-zoom-close]').tap();
+    await expect(page.locator('.img-zoom')).toBeHidden();
   });
 });

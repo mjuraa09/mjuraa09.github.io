@@ -118,6 +118,10 @@ Static portfolio site exported from Webflow (last Webflow publish 2026-11-05), n
   SVG with `class="nc-icon"`, an 18px grid drawn at 24px (stroke lands at 2px). Both layers are `currentColor` (the
   soft one at 30%), coloured by `--icon-ink` (#79776d light, #cec3a4 dark). The Nucleo MCP (`nucleo-icons`) finds
   them; icons.json is in `~/.nucleo/skills/ui/`.
+- Case-study image zoom (2026-12-22): `js/image-zoom.js` + the end of `css/case-alt.css`. The script adds a round button
+  (the gallery arrows' style) to every `.project-image` with an `img.hero-image`; videos and GIFs get none. It opens a
+  `<dialog>`: fitted to the screen, then actual size (the 1800px export; SVGs too), panned by drag, scroll or arrow keys.
+  A new screenshot needs no extra markup. The `<dialog>` stops Lenis while open.
 - Smooth wheel scrolling (2026-11-24): Lenis 1.3.28 (`js/vendor/lenis.min.js`, MIT) set up in `js/smooth-scroll.js`,
   lerp .12 (light: 95% of a notch in ~0.4 s, at rest by ~0.8 s). `js/site.js` loads both files, with site.js's own `?v=`,
   so no page needs script tags. Wheel and trackpad only: not under reduced motion, not on touch-first devices
