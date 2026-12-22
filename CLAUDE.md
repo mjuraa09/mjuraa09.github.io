@@ -119,9 +119,11 @@ Static portfolio site exported from Webflow (last Webflow publish 2026-11-05), n
   soft one at 30%), coloured by `--icon-ink` (#79776d light, #cec3a4 dark). The Nucleo MCP (`nucleo-icons`) finds
   them; icons.json is in `~/.nucleo/skills/ui/`.
 - Case-study image zoom (2026-12-22): `js/image-zoom.js` + the end of `css/case-alt.css`. The script adds a round button
-  (the gallery arrows' style) to every `.project-image` with an `img.hero-image`; videos and GIFs get none. It opens a
-  `<dialog>`: fitted to the screen, then actual size (the 1800px export; SVGs too), panned by drag, scroll or arrow keys.
-  A new screenshot needs no extra markup. The `<dialog>` stops Lenis while open.
+  (the gallery arrows' style) to every `.project-image` with an `img.hero-image`, or a video / GIF with class `media`.
+  It opens a `<dialog>`: fitted to the screen, then actual size (the 1800px export; SVGs too; a video or GIF at its file's
+  own width), panned by drag, scroll or arrow keys. A new screenshot needs no extra markup; `data-no-zoom` opts one out
+  (`ym-19.gif`: already shown at full size). A video element itself moves into the viewer and back, so it plays on; a
+  `<canvas>` still holds its place. The `<dialog>` stops Lenis while open.
 - Smooth wheel scrolling (2026-11-24): Lenis 1.3.28 (`js/vendor/lenis.min.js`, MIT) set up in `js/smooth-scroll.js`,
   lerp .12 (light: 95% of a notch in ~0.4 s, at rest by ~0.8 s). `js/site.js` loads both files, with site.js's own `?v=`,
   so no page needs script tags. Wheel and trackpad only: not under reduced motion, not on touch-first devices

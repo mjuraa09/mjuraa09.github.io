@@ -89,7 +89,7 @@ test.describe('desktop states', () => {
 
   test('case study image zoom', async ({ page }) => {
     await open(page, 'projects/rdir-fintech-copy.html');
-    const button = page.locator('.img-zoom-open').nth(2);
+    const button = page.getByRole('button', { name: 'View full screen: Benchmarking' });
     await button.scrollIntoViewIfNeeded();
     await button.click();
     const dialog = page.locator('.img-zoom');
@@ -104,6 +104,30 @@ test.describe('desktop states', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(button).toBeFocused();
+  });
+
+  test('case study video zoom', async ({ page }) => {
+    await open(page, 'projects/rdir-fintech-copy.html');
+    const video = page.locator('.project-image video').first();
+    const button = page.locator('.project-image:has(video) .img-zoom-open').first();
+    await button.scrollIntoViewIfNeeded();
+    await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(0.3);
+    const before = await video.evaluate((v) => { window.__v = v; return v.currentTime; });
+    await button.click();
+    const inViewer = await page.evaluate(() => {
+      const v = document.querySelector('.img-zoom-frame video');
+      return { same: v === window.__v, time: v.currentTime, paused: v.paused };
+    });
+    expect(inViewer.same).toBe(true);
+    expect(inViewer.paused).toBe(false);
+    expect(inViewer.time).toBeGreaterThanOrEqual(before); // plays on, doesn't start over
+    await page.locator('[data-zoom-toggle]').click();
+    await page.waitForTimeout(600);
+    expect((await page.locator('.img-zoom-frame').boundingBox()).width).toBe(2134); // the file's own width
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.img-zoom')).toBeHidden();
+    expect(await page.evaluate(() => window.__v.closest('.media-wrapper') !== null && !window.__v.paused)).toBe(true);
+    await expect(page.locator('.project-image canvas')).toHaveCount(0);
   });
 
 });
@@ -186,7 +210,7 @@ test.describe('mobile states', () => {
 
   test('case study image zoom on mobile', async ({ page }) => {
     await open(page, 'projects/rdir-fintech-copy.html');
-    const button = page.locator('.img-zoom-open').nth(2);
+    const button = page.getByRole('button', { name: 'View full screen: Benchmarking' });
     await button.scrollIntoViewIfNeeded();
     await button.tap();
     const big = page.locator('.img-zoom-frame img');

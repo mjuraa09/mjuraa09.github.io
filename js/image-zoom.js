@@ -1,10 +1,13 @@
-// Case studies: a round button in the corner of every still image opens it full screen.
+// Case studies: a round button in the corner of every image, video and GIF opens it full screen.
 // Styles: "Image zoom" at the end of css/case-alt.css. Without this file the page is as before.
 //
 // Two sizes in the viewer: the whole image fitted to the screen, and "actual size" (the 1800px
-// export pixel for pixel), panned by dragging, scrolling or the arrow keys. A click on the image or
-// the magnifier switches between them; Esc, the X or a click beside the image closes it.
-// Videos and GIFs get no button.
+// export pixel for pixel; a video or GIF at its own width), panned by dragging, scrolling or the
+// arrow keys. A click on the image or the magnifier switches between them; Esc, the X or a click
+// beside the image closes it.
+// A video is not copied: the element itself moves into the viewer and back, so it plays on without
+// a second download. A still of its frame (<canvas>) holds its place on the page meanwhile.
+// No button: header videos (not in a .project-image) and anything marked data-no-zoom.
 document.addEventListener('DOMContentLoaded', function () {
   if (!document.body.classList.contains('case-alt') || typeof HTMLDialogElement !== 'function') return;
 
@@ -23,12 +26,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const images = Array.from(document.querySelectorAll('.project-image')).map((box) => ({
     box: box,
-    img: box.querySelector('img.hero-image'),
+    img: box.querySelector('img.hero-image, video.media, img.media:not([data-no-zoom])'),
   })).filter((x) => x.img);
   if (!images.length) return;
 
   let dialog, stage, frame, caption, toggle, closeBtn;
-  let source = null;       // the image on the page the viewer was opened from
+  let source = null;       // the image on the page the viewer was opened from (for a video, its stand-in)
+  let video = null;        // the page's video while it is in the viewer
+  let own = null;          // a video or GIF: its file's width is the actual size, not FULL
   let opener = null;       // its button: gets the focus back (Safari doesn't focus a clicked button itself)
   let ratio = 4 / 3;
   let zoomed = false;
@@ -114,8 +119,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const css = getComputedStyle(stage);
     const w = stage.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
     const h = stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
-    const fit = Math.min(w, h * ratio, FULL);
-    return { fit: fit, full: Math.min(FULL, fit * MAX_STEP) };
+    const max = (own && (own.videoWidth || own.naturalWidth)) || FULL;
+    const fit = Math.min(w, h * ratio, max);
+    return { fit: fit, full: Math.min(max, fit * MAX_STEP) };
   }
 
   function layout() {
@@ -158,22 +164,13 @@ document.addEventListener('DOMContentLoaded', function () {
     opener = btn;
     zoomed = false;
     closing = false;
-    const w = img.naturalWidth || Number(img.getAttribute('width')) || 4;
-    const h = img.naturalHeight || Number(img.getAttribute('height')) || 3;
+    own = img.matches('.media') ? img : null;
+    const from = img.getBoundingClientRect();
+    const w = img.videoWidth || img.naturalWidth || Number(img.getAttribute('width')) || 4;
+    const h = img.videoHeight || img.naturalHeight || Number(img.getAttribute('height')) || 3;
     ratio = w / h;
-
-    // The copy already on the page shows at once, the 1800px one covers it when it arrives.
-    const picture = img.closest('picture');
-    const copy = (picture || img).cloneNode(true);
-    const big = copy.matches('img') ? copy : copy.querySelector('img');
-    copy.querySelectorAll('source').forEach((s) => { s.sizes = FULL + 'px'; });
-    if (big.srcset) big.sizes = FULL + 'px';
-    big.loading = 'eager';
-    big.className = '';
-    big.alt = img.alt || name;
     frame.style.aspectRatio = w + ' / ' + h;
-    frame.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")';
-    frame.replaceChildren(copy);
+    if (img.matches('video')) takeVideo(img); else copyImage(img, name);
     frame.getAnimations().forEach((a) => a.cancel());
     caption.textContent = name;
     dialog.setAttribute('aria-label', name || 'Image');
@@ -183,17 +180,60 @@ document.addEventListener('DOMContentLoaded', function () {
     dialog.showModal();
     layout();
     closeBtn.focus({ preventScroll: true });
-    play(img.getBoundingClientRect(), frame.getBoundingClientRect());
+    play(from, frame.getBoundingClientRect());
+  }
+
+  function copyImage(img, name) {
+    // The copy already on the page shows at once, the 1800px one covers it when it arrives.
+    const picture = img.closest('picture');
+    const copy = (picture || img).cloneNode(true);
+    const big = copy.matches('img') ? copy : copy.querySelector('img');
+    copy.querySelectorAll('source').forEach((s) => { s.sizes = FULL + 'px'; });
+    if (big.srcset) big.sizes = FULL + 'px';
+    big.loading = 'eager';
+    big.className = '';
+    big.alt = img.alt || name;
+    frame.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")';
+    frame.replaceChildren(copy);
+  }
+
+  // Moved within one task the video doesn't even pause; play() is for a phone that blocked autoplay.
+  function takeVideo(el) {
+    video = el;
+    source = document.createElement('canvas');
+    source.className = el.className;
+    source.setAttribute('aria-hidden', 'true');
+    source.width = el.videoWidth || 4;
+    source.height = el.videoHeight || 3;
+    if (el.poster) source.style.background = 'url("' + el.poster + '") center / cover';
+    still();
+    el.replaceWith(source);
+    frame.replaceChildren(el);
+    resume();
+  }
+  function returnVideo() {
+    if (!video) return;
+    source.replaceWith(video);
+    resume();
+    video = null;
+  }
+  function still() {
+    if (video.readyState >= 2) source.getContext('2d').drawImage(video, 0, 0, source.width, source.height);
+  }
+  function resume() {
+    const started = video.play();
+    if (started) started.catch(() => {});
   }
 
   function close() {
     if (closing || !dialog.open) return;
     closing = true;
+    if (video) still();   // the page shows the frame the video has reached, not the one it left at
     const r = source.getBoundingClientRect();
     const onScreen = r.width && r.bottom > 0 && r.top < window.innerHeight;
     const back = onScreen && play(r, frame.getBoundingClientRect(), { reverse: true });
     dialog.classList.add('is-closing');
-    const end = () => { if (dialog.open) dialog.close(); };
+    const end = () => { returnVideo(); if (dialog.open) dialog.close(); };
     if (reduced.matches) end();
     else if (back) back.finished.then(end, end);
     else setTimeout(end, 200);
@@ -210,6 +250,7 @@ document.addEventListener('DOMContentLoaded', function () {
     closing = false;
     document.documentElement.classList.remove('zoom-open');
     if (window.__lenis) window.__lenis.start();
+    returnVideo();
     frame.replaceChildren();
     frame.style.backgroundImage = '';
     if (opener) opener.focus({ preventScroll: true });

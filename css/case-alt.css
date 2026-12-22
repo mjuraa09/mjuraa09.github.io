@@ -424,9 +424,9 @@ body.case-alt {
 }
 
 /* ---------- Image zoom (js/image-zoom.js, 2026-12-22) ----------
-   A round button in the top right corner of every still image, the gallery arrows' style on the
+   A round button in the top right corner of every image, video and GIF, the gallery arrows' style on the
    page's own surface so it reads on any screenshot. It opens a full-screen <dialog>: the image fitted
-   to the screen, or at actual size (1800px) to pan around. The backdrop is dark in both themes, so the
+   to the screen, or at actual size (1800px; a video or GIF at its own width) to pan around. The backdrop is dark in both themes, so the
    viewer has its own colours (--zoom-*), built from the variables that are dark / light per theme. */
 .case-alt .project-image.has-zoom { position: relative; }
 .img-zoom-open {
@@ -502,7 +502,7 @@ html.zoom-open body { padding-right: var(--zoom-scrollbar, 0px); }
   overflow: hidden;
   transform-origin: 0 0;
 }
-.img-zoom-frame img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.img-zoom-frame img, .img-zoom-frame video { display: block; width: 100%; height: 100%; transform: none; user-select: none; -webkit-user-select: none; }
 .img-zoom.can-zoom .img-zoom-frame { cursor: zoom-in; }
 .img-zoom.is-zoomed .img-zoom-frame { cursor: zoom-out; }
 .img-zoom .img-zoom-stage.is-dragging, .img-zoom .is-dragging .img-zoom-frame { cursor: grabbing; }
