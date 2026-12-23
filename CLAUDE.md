@@ -95,6 +95,11 @@ Static portfolio site exported from Webflow (last Webflow publish 2026-11-05), n
   from their phone size at 390px to their desktop size at 1600px, overriding Webflow's breakpoint sizes.
   Body text is never scaled (16/18px everywhere: readability depends on absolute size and line length).
   To resize a heading, change its two end sizes there, not the Webflow media queries.
+- Home portrait in a low window (2026-12-23, "Home hero" in `css/custom.css` + `--page-scroll` from `js/site.js`): under
+  930px of height (≥992 wide) the frame is cut 24px above the window's bottom, so its rounded edge shows, and grows with
+  the scroll until the whole 800px photo is out. The hero's height doesn't change. The 106px in `--fit` is the photo's
+  distance from the top: re-fit it if the navbar or `.spacer-medium` changes. Tried and dropped: a sticky frame with the
+  photo panning inside (cuts the head off) and a plainly shorter photo.
 - Dark mode (2026-11-21): one round button in the navbar menu, after "Get in touch" (`.theme-switch`,
   `js/theme.js`; Figma 1491:7579). The page starts in the system's mode; a click flips light <-> dark and the
   pick is remembered from then on (localStorage `theme`). The icon shows the mode on screen and blur-swaps;

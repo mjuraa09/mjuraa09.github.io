@@ -60,6 +60,22 @@ function reducedMotion() {
   load('vendor/lenis.min.js', () => load('smooth-scroll.js'));
 })();
 
+// Home page portrait: css/custom.css ("Home hero") keeps its rounded bottom edge inside a low window
+// and needs to know how far the page has scrolled to uncover the rest of the photo.
+(function () {
+  const photo = document.querySelector('.header-title-wrap > .div-block');
+  if (!photo) return;
+  let last = -1;
+  const update = () => {
+    const y = Math.min(Math.max(Math.round(window.scrollY), 0), 800);
+    if (y !== last) photo.style.setProperty('--page-scroll', (last = y) + 'px');
+  };
+  // Again in the same frame: Lenis and smoothScrollTo move the page after its scroll event, and one
+  // frame late the edge trembles (17px off at a wheel's speed).
+  window.addEventListener('scroll', () => { update(); requestAnimationFrame(update); }, { passive: true });
+  update();
+})();
+
 // One scroll for the whole site: the back-to-top button and the case-study steps.
 //
 // Only the last screenful is animated. A case study is ~22000px of full-bleed screenshots,

@@ -28,6 +28,22 @@ async function shot(page, name) {
 test.describe('desktop states', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'desktop only'));
 
+  test('home portrait in a low window', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await open(page, 'index.html');
+    const frame = page.locator('.header-title-wrap > .div-block');
+    const edges = () => frame.evaluate((f) => {
+      const a = f.getBoundingClientRect(), b = f.querySelector('img').getBoundingClientRect();
+      return [a.top, a.bottom, b.top, b.bottom].map(Math.round);
+    });
+    expect(await edges()).toEqual([106, 676, 106, 906]);  // 24px above the window's bottom
+    await shot(page, 'home-portrait-low-window.png');
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await expect.poll(edges).toEqual([6, 676, 6, 806]);   // the edge stands still, the photo moves
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect.poll(edges).toEqual([-294, 506, -294, 506]); // all of it uncovered
+  });
+
   test('nav CTA hover', async ({ page }) => {
     await open(page, 'index.html');
     await page.locator('.nav-button-wrap .main-button').hover();

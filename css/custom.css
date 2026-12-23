@@ -828,11 +828,21 @@ picture {
 /* ---------- Home hero: grow with its text (2026-11-21) ----------
    Webflow fixed the hero at 800px. The text column is taller (820px at 1440, 945px at 992), so
    it ran out of the hero and over the Activity section on narrower desktops. The hero now takes
-   its content's height; the photo keeps its 800px. */
+   its content's height; the photo keeps its 800px.
+   In a window too low for it (under 930px, 2026-12-23) only the frame gets shorter, so its rounded bottom
+   edge stays in view. Scrolling uncovers the rest: the edge stands still while the photo moves with
+   the page. js/site.js passes the scroll position in as --page-scroll. */
 @media screen and (min-width: 992px) {
   .header-container,
   .header-title-wrap { height: auto; }
-  .header-title-wrap > .div-block { height: 800px; }
+  .header-title-wrap > .div-block {
+    --photo: 800px;
+    --fit: clamp(320px, 100svh - 106px - 24px, var(--photo)); /* 106px above the photo, 24px left below it */
+    --shown: clamp(var(--fit), var(--fit) + var(--page-scroll, 0px), var(--photo));
+    height: var(--shown);
+    margin-bottom: calc(var(--photo) - var(--shown)); /* the hero itself keeps its height */
+  }
+  .header-title-wrap > .div-block .image { height: var(--photo); }
 }
 
 /* ---------- No inherited justify (2026-11-21) ----------
